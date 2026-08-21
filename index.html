@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <!-- PWA -->
+    <meta
+        name="theme-color"
+        content="#080808"
+    >
+
+    <meta
+        name="mobile-web-app-capable"
+        content="yes"
+    >
+
+    <meta
+        name="apple-mobile-web-app-capable"
+        content="yes"
+    >
+
+    <meta
+        name="apple-mobile-web-app-status-bar-style"
+        content="black-translucent"
+    >
+
+    <meta
+        name="apple-mobile-web-app-title"
+        content="Rapido Calculator"
+    >
+
+    <title>Rapido Calculator</title>
+
+    <!-- Main CSS -->
+    <link
+        rel="stylesheet"
+        href="style.css"
+    >
+
+    <!-- PWA Manifest -->
+    <link
+        rel="manifest"
+        href="manifest.json"
+    >
+
+</head>
+
+<body>
+
+    <div class="app">
+
+        <!-- =========================
+             CALCULATOR SCREEN
+        ========================== -->
+
+        <section
+            class="screen active"
+            id="calculatorScreen"
+        >
+
+            <header class="app-header">
+
+                <h1>🏍️ Rapido Calculator</h1>
+
+                <p>
+                    Calculate your ride
+                </p>
+
+            </header>
+
+
+            <div class="card">
+
+                <h2>💰 Ride Entry</h2>
+
+
+                <!-- ENTRY DATE -->
+
+                <label>
+                    📅 Entry Date
+                </label>
+
+                <input
+                    type="date"
+                    id="entryDate"
+                >
+
+
+                <!-- RIDES -->
+
+                <label>
+                    Number of Rides
+                </label>
+
+                <input
+                    type="number"
+                    id="rides"
+                    placeholder="Example: 10"
+                    min="1"
+                >
+
+
+                <!-- EARNINGS -->
+
+                <label>
+                    Total Earnings (₹)
+                </label>
+
+                <input
+                    type="number"
+                    id="earnings"
+                    placeholder="Example: 1000"
+                    min="0"
+                >
+
+
+                <!-- DISTANCE -->
+
+                <label>
+                    Total Distance (km)
+                </label>
+
+                <input
+                    type="number"
+                    id="distance"
+                    placeholder="Example: 100"
+                    min="0"
+                >
+
+
+                <!-- PETROL -->
+
+                <label>
+                    Petrol Price (₹/L)
+                </label>
+
+                <input
+                    type="number"
+                    id="petrol"
+                    placeholder="Example: 107"
+                    min="0"
+                >
+
+
+                <!-- MILEAGE -->
+
+                <label>
+                    Bike Mileage (km/L)
+                </label>
+
+                <input
+                    type="number"
+                    id="mileage"
+                    placeholder="Example: 40"
+                    min="1"
+                >
+
+
+                <button onclick="calculate()">
+                    Calculate
+                </button>
+
+
+                <button
+                    class="reset-btn"
+                    onclick="resetCalculator()"
+                >
+                    Reset
+                </button>
+
+            </div>
+
+
+            <!-- =========================
+                 TODAY RESULT
+            ========================== -->
+
+            <div class="result-card">
+
+                <h2>📊 Ride Result</h2>
+
+
+                <div class="result-item">
+
+                    <span>
+                        ⛽ Petrol Used
+                    </span>
+
+                    <strong>
+                        <span id="petrolUsed">0</span> L
+                    </strong>
+
+                </div>
+
+
+                <div class="result-item">
+
+                    <span>
+                        💸 Petrol Cost
+                    </span>
+
+                    <strong>
+                        ₹<span id="petrolCost">0</span>
+                    </strong>
+
+                </div>
+
+
+                <div class="result-item">
+
+                    <span>
+                        💰 Net Earnings
+                    </span>
+
+                    <strong class="profit">
+                        ₹<span id="netEarnings">0</span>
+                    </strong>
+
+                </div>
+
+
+                <div class="result-item">
+
+                    <span>
+                        🛣️ Earnings / km
+                    </span>
+
+                    <strong>
+                        ₹<span id="earningPerKm">0</span>
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- =========================
+                 MAINTENANCE
+            ========================== -->
+
+            <div class="maintenance-card">
+
+                <h2>
+                    🔧 Maintenance Cost
+                </h2>
+
+                <div class="maintenance-result">
+
+                    <span>
+                        Estimated Maintenance
+                    </span>
+
+                    <strong>
+                        ₹<span id="maintenanceCost">0.00</span>
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- =========================
+                 SAVE
+            ========================== -->
+
+            <button
+                class="save-btn"
+                onclick="saveDailyRecord()"
+            >
+                💾 Save Ride Record
+            </button>
+
+        </section>
+
+
+        <!-- =========================
+             DAILY EARNINGS SCREEN
+        ========================== -->
+
+        <section
+            class="screen"
+            id="dailyScreen"
+        >
+
+            <header class="app-header">
+
+                <h1>
+                    💾 Daily Earnings
+                </h1>
+
+                <p>
+                    Your saved ride history
+                </p>
+
+            </header>
+
+
+            <!-- DAILY DATE FILTER -->
+
+            <div class="daily-filter">
+
+                <label for="dailyDateFilter">
+                    📅 Select Particular Date
+                </label>
+
+                <input
+                    type="date"
+                    id="dailyDateFilter"
+                    onchange="filterDailyRecords()"
+                >
+
+                <button
+                    class="reset-btn"
+                    onclick="clearDailyDateFilter()"
+                >
+                    Show All Dates
+                </button>
+
+            </div>
+
+
+            <div class="daily-summary">
+
+                <div class="summary-box">
+
+                    <span>💰</span>
+
+                    <small>
+                        Total Earnings
+                    </small>
+
+                    <strong id="dailyTotalEarnings">
+                        ₹0
+                    </strong>
+
+                </div>
+
+
+                <div class="summary-box">
+
+                    <span>🛣️</span>
+
+                    <small>
+                        Total KM
+                    </small>
+
+                    <strong id="dailyTotalKm">
+                        0 km
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <div class="section-title">
+
+                <h2>
+                    📅 Ride History
+                </h2>
+
+                <span id="recordCount">
+                    0 Records
+                </span>
+
+            </div>
+
+
+            <div id="dailyRecords">
+
+                <div class="empty-state">
+
+                    <div>📭</div>
+
+                    <h3>
+                        No records yet
+                    </h3>
+
+                    <p>
+                        Save your first ride from Calculator.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+             EXPENSES SCREEN
+        ========================== -->
+
+        <section
+            class="screen"
+            id="expensesScreen"
+        >
+
+            <header class="app-header">
+
+                <h1>
+                    💸 Expenses
+                </h1>
+
+                <p>
+                    Track your daily expenses
+                </p>
+
+            </header>
+
+
+            <!-- EXPENSE ENTRY -->
+
+            <div class="card">
+
+                <h2>
+                    ➕ Add Expense
+                </h2>
+
+
+                <label>
+                    📅 Expense Date
+                </label>
+
+                <input
+                    type="date"
+                    id="expenseDate"
+                >
+
+
+                <label>
+                    📝 Expense Description
+                </label>
+
+                <input
+                    type="text"
+                    id="expenseDescription"
+                    placeholder="Example: Food, Parking, Tea"
+                    maxlength="100"
+                >
+
+
+                <label>
+                    💰 Expense Amount (₹)
+                </label>
+
+                <input
+                    type="number"
+                    id="expenseAmount"
+                    placeholder="Example: 150"
+                    min="0"
+                    step="0.01"
+                >
+
+
+                <button onclick="saveExpense()">
+                    💾 Save Expense
+                </button>
+
+
+                <button
+                    class="reset-btn"
+                    onclick="resetExpenseForm()"
+                >
+                    Reset
+                </button>
+
+            </div>
+
+
+            <!-- EXPENSE SUMMARY -->
+
+            <div class="result-card">
+
+                <h2>
+                    📊 Expense Summary
+                </h2>
+
+
+                <div class="result-item">
+
+                    <span>
+                        💸 Total Expenses
+                    </span>
+
+                    <strong>
+                        ₹<span id="totalExpenses">
+                            0
+                        </span>
+                    </strong>
+
+                </div>
+
+
+                <div class="result-item">
+
+                    <span>
+                        📅 Selected Date Expenses
+                    </span>
+
+                    <strong>
+                        ₹<span id="selectedDateExpenses">
+                            0
+                        </span>
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- EXPENSE DATE FILTER -->
+
+            <div class="daily-filter">
+
+                <label for="expenseDateFilter">
+                    📅 View Expenses for Date
+                </label>
+
+                <input
+                    type="date"
+                    id="expenseDateFilter"
+                    onchange="filterExpenses()"
+                >
+
+                <button
+                    class="reset-btn"
+                    onclick="clearExpenseDateFilter()"
+                >
+                    Show All Dates
+                </button>
+
+            </div>
+
+
+            <!-- EXPENSE HISTORY -->
+
+            <div class="section-title">
+
+                <h2>
+                    🧾 Expense History
+                </h2>
+
+                <span id="expenseCount">
+                    0 Expenses
+                </span>
+
+            </div>
+
+
+            <div id="expenseRecords">
+
+                <div class="empty-state">
+
+                    <div>💸</div>
+
+                    <h3>
+                        No expenses yet
+                    </h3>
+
+                    <p>
+                        Add your first expense above.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+             MAINTENANCE SCREEN
+        ========================== -->
+
+        <section
+            class="screen"
+            id="maintenanceScreen"
+        >
+
+            <header class="app-header">
+
+                <h1>
+                    🔧 Maintenance
+                </h1>
+
+                <p>
+                    Estimated bike maintenance
+                </p>
+
+            </header>
+
+
+            <div class="maintenance-big-card">
+
+                <span>
+                    Estimated Maintenance
+                </span>
+
+                <strong>
+                    ₹<span id="maintenanceScreenCost">
+                        0.00
+                    </span>
+                </strong>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+             DASHBOARD SCREEN
+        ========================== -->
+
+        <section
+            class="screen"
+            id="dashboardScreen"
+        >
+
+            <header class="app-header">
+
+                <h1>
+                    🏠 Dashboard
+                </h1>
+
+                <p>
+                    Your riding overview
+                </p>
+
+            </header>
+
+
+            <!-- DASHBOARD FILTER -->
+
+            <div class="dashboard-filter">
+
+                <div class="filter-buttons">
+
+                    <button
+                        class="period-btn active"
+                        id="dailyFilterBtn"
+                        onclick="setDashboardPeriod('daily')"
+                    >
+                        Daily
+                    </button>
+
+
+                    <button
+                        class="period-btn"
+                        id="weeklyFilterBtn"
+                        onclick="setDashboardPeriod('weekly')"
+                    >
+                        Weekly
+                    </button>
+
+
+                    <button
+                        class="period-btn"
+                        id="monthlyFilterBtn"
+                        onclick="setDashboardPeriod('monthly')"
+                    >
+                        Monthly
+                    </button>
+
+                </div>
+
+
+                <div class="dashboard-date">
+
+                    <label for="dashboardDate">
+                        📅 Select Date
+                    </label>
+
+                    <input
+                        type="date"
+                        id="dashboardDate"
+                        onchange="updateDashboard()"
+                    >
+
+                </div>
+
+            </div>
+
+
+            <!-- SELECTED PERIOD -->
+
+            <div class="dashboard-period">
+
+                <span id="dashboardPeriodTitle">
+                    Today's Summary
+                </span>
+
+                <small id="dashboardPeriodDate">
+                    Select a date
+                </small>
+
+            </div>
+
+
+            <!-- MAIN PROFIT -->
+
+            <div class="dashboard-circle">
+
+                <div class="circle-content">
+
+                    <span>
+                        Net Earnings
+                    </span>
+
+                    <strong>
+                        ₹<span id="dashboardProfit">
+                            0
+                        </span>
+                    </strong>
+
+                    <small>
+                        After All Expenses
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <!-- DASHBOARD STATS -->
+
+            <div class="dashboard-grid">
+
+                <div class="dashboard-stat earnings-stat">
+
+                    <span>💰</span>
+
+                    <p>
+                        Total Earnings
+                    </p>
+
+                    <strong>
+                        ₹<span id="dashboardEarnings">
+                            0
+                        </span>
+                    </strong>
+
+                </div>
+
+
+                <div class="dashboard-stat petrol-stat">
+
+                    <span>⛽</span>
+
+                    <p>
+                        Petrol Expense
+                    </p>
+
+                    <strong>
+                        ₹<span id="dashboardPetrol">
+                            0
+                        </span>
+                    </strong>
+
+                </div>
+
+
+                <div class="dashboard-stat maintenance-stat">
+
+                    <span>🔧</span>
+
+                    <p>
+                        Maintenance
+                    </p>
+
+                    <strong>
+                        ₹<span id="dashboardMaintenance">
+                            0
+                        </span>
+                    </strong>
+
+                </div>
+
+
+                <div class="dashboard-stat expense-stat">
+
+                    <span>💸</span>
+
+                    <p>
+                        Other Expenses
+                    </p>
+
+                    <strong>
+                        ₹<span id="dashboardExpenses">
+                            0
+                        </span>
+                    </strong>
+
+                </div>
+
+
+                <div class="dashboard-stat distance-stat">
+
+                    <span>🛣️</span>
+
+                    <p>
+                        Total KM
+                    </p>
+
+                    <strong>
+                        <span id="dashboardKm">
+                            0
+                        </span>
+                        km
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- EXPENSE BREAKDOWN -->
+
+            <div class="average-card">
+
+                <span>
+                    💰 Total Expenses
+                </span>
+
+                <strong>
+                    ₹<span id="dashboardTotalExpenses">
+                        0.00
+                    </span>
+                </strong>
+
+            </div>
+
+
+            <!-- AVERAGE -->
+
+            <div class="average-card">
+
+                <span>
+                    📊 Average Earnings / KM
+                </span>
+
+                <strong>
+                    ₹<span id="dashboardPerKm">
+                        0.00
+                    </span>
+                </strong>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+             BOTTOM NAVIGATION
+        ========================== -->
+
+        <nav class="bottom-nav">
+
+            <button
+                class="nav-item active"
+                onclick="showScreen(
+                    'calculatorScreen',
+                    this
+                )"
+            >
+
+                <span>🧮</span>
+
+                <small>
+                    Calculator
+                </small>
+
+            </button>
+
+
+            <button
+                class="nav-item"
+                onclick="showScreen(
+                    'dailyScreen',
+                    this
+                )"
+            >
+
+                <span>💾</span>
+
+                <small>
+                    Daily
+                </small>
+
+            </button>
+
+
+            <button
+                class="nav-item"
+                onclick="showScreen(
+                    'expensesScreen',
+                    this
+                )"
+            >
+
+                <span>💸</span>
+
+                <small>
+                    Expenses
+                </small>
+
+            </button>
+
+
+            <button
+                class="nav-item"
+                onclick="showScreen(
+                    'maintenanceScreen',
+                    this
+                )"
+            >
+
+                <span>🔧</span>
+
+                <small>
+                    Maintenance
+                </small>
+
+            </button>
+
+
+            <button
+                class="nav-item"
+                onclick="showScreen(
+                    'dashboardScreen',
+                    this
+                )"
+            >
+
+                <span>🏠</span>
+
+                <small>
+                    Dashboard
+                </small>
+
+            </button>
+
+        </nav>
+
+    </div>
+
+
+    <!-- Main JavaScript -->
+
+    <script src="script.js"></script>
+
+
+    <!-- =========================
+         PWA SERVICE WORKER
+    ========================== -->
+
+    <script>
+
+        if ("serviceWorker" in navigator) {
+
+            window.addEventListener(
+                "load",
+                function () {
+
+                    navigator.serviceWorker
+                        .register("./sw.js")
+                        .then(function (registration) {
+
+                            console.log(
+                                "PWA Service Worker registered:",
+                                registration.scope
+                            );
+
+                        })
+                        .catch(function (error) {
+
+                            console.error(
+                                "PWA Service Worker registration failed:",
+                                error
+                            );
+
+                        });
+
+                }
+            );
+
+        }
+
+    </script>
+
+</body>
+
+</html>
